@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Calculadora do Motoboy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #111827; color: #f9fafb; min-height: 100vh;
+    padding: 16px; padding-bottom: 40px;
+  }
+  h1 { font-size: 20px; text-align: center; margin-bottom: 4px; color: #fbbf24; }
+  .sub { text-align: center; font-size: 12px; color: #9ca3af; margin-bottom: 20px; }
+  .card {
+    background: #1f2937; border-radius: 16px; padding: 16px;
+    margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+  }
+  .card h2 { font-size: 14px; color: #9ca3af; margin-bottom: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  label { display: block; font-size: 13px; color: #d1d5db; margin-bottom: 6px; margin-top: 10px; }
+  label:first-of-type { margin-top: 0; }
+  input {
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #374151;
+    background: #111827; color: #f9fafb; font-size: 16px; outline: none;
+  }
+  input:focus { border-color: #fbbf24; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  .resultado {
+    border-radius: 16px; padding: 20px; text-align: center;
+    margin-bottom: 14px; transition: background .3s;
+  }
+  .resultado .valor { font-size: 32px; font-weight: 800; }
+  .resultado .info { font-size: 13px; margin-top: 6px; opacity: .9; }
+  .verde { background: #065f46; border: 2px solid #10b981; }
+  .amarelo { background: #78350f; border: 2px solid #f59e0b; }
+  .vermelho { background: #7f1d1d; border: 2px solid #ef4444; }
+  .neutro { background: #1f2937; border: 2px solid #374151; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-top: 8px; }
+  .btn {
+    width: 100%; padding: 14px; border-radius: 12px; border: none;
+    background: #fbbf24; color: #111827; font-size: 16px; font-weight: 700;
+    cursor: pointer; margin-top: 8px;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-sec { background: #374151; color: #f9fafb; }
+  .config-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #374151; font-size: 13px; }
+  .config-item:last-child { border-bottom: none; }
+  .config-item span:last-child { color: #fbbf24; font-weight: 700; }
+  .muted { font-size: 11px; color: #6b7280; text-align: center; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<h1>🏍️ Calculadora do Motoboy</h1>
+<p class="sub">Descubra se a corrida vale a pena antes de aceitar</p>
+
+<!-- RESULTADO -->
+<div id="resultado" class="resultado neutro">
+  <div class="valor" id="resValor">R$ 0,00</div>
+  <div class="info" id="resInfo">Preencha os dados abaixo</div>
+  <div class="badge" id="resBadge" style="display:none"></div>
+</div>
+
+<!-- CORRIDA -->
+<div class="card">
+  <h2>📦 Dados da Corrida</h2>
+  <div class="row">
+    <div>
+      <label>Valor da corrida (R$)</label>
+      <input type="number" id="valor" inputmode="decimal" placeholder="0,00">
+    </div>
+    <div>
+      <label>Distância total (km)</label>
+      <input type="number" id="distancia" inputmode="decimal" placeholder="0">
+    </div>
+  </div>
+  <label>Tempo estimado (min) — opcional</label>
+  <input type="number" id="tempo" inputmode="numeric" placeholder="0">
+  <button class="btn" onclick="calcular()">Calcular Lucro</button>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="card">
+  <h2>⚙️ Meus Custos</h2>
+  <label>Consumo do seu veículo (km/l)</label>
+  <input type="number" id="consumo" inputmode="decimal" value="35" onchange="salvarConfig()">
+  <label>Preço do combustível (R$/l)</label>
+  <input type="number" id="precoComb" inputmode="decimal" value="5.80" onchange="salvarConfig()">
+  <label>Meta mínima por km (R$/km)</label>
+  <input type="number" id="metaKm" inputmode="decimal" value="1.50" onchange="salvarConfig()">
+  <label>Custo fixo por corrida (R$) — opcional</label>
+  <input type="number" id="custoFixo" inputmode="decimal" value="0" onchange="salvarConfig()">
+  <p class="muted">Os valores ficam salvos no seu celular</p>
+</div>
+
+<!-- RESUMO -->
+<div class="card">
+  <h2>📊 Resumo do Cálculo</h2>
+  <div class="config-item"><span>Combustível gasto</span><span id="rComb">—</span></div>
+  <div class="config-item"><span>Custo total</span><span id="rCusto">—</span></div>
+  <div class="config-item"><span>Lucro líquido</span><span id="rLucro">—</span></div>
+  <div class="config-item"><span>R$/km recebido</span><span id="rKm">—</span></div>
+  <div class="config-item"><span>R$/hora estimado</span><span id="rHora">—</span></div>
+  <button class="btn btn-sec" onclick="limpar()">Limpar</button>
+</div>
+
+<script>
+// Carrega configurações salvas
+function carregarConfig() {
+  const campos = ['consumo','precoComb','metaKm','custoFixo'];
+  campos.forEach(id => {
+    const salvo = localStorage.getItem('cfg_'+id);
+    if (salvo !== null) document.getElementById(id).value = salvo;
+  });
+}
+function salvarConfig() {
+  const campos = ['consumo','precoComb','metaKm','custoFixo'];
+  campos.forEach(id => localStorage.setItem('cfg_'+id, document.getElementById(id).value));
+}
+
+function fmt(v) {
+  return 'R$ ' + v.toFixed(2).replace('.', ',');
+}
+
+function calcular() {
+  const valor = parseFloat(document.getElementById('valor').value) || 0;
+  const distancia = parseFloat(document.getElementById('distancia').value) || 0;
+  const tempo = parseFloat(document.getElementById('tempo').value) || 0;
+  const consumo = parseFloat(document.getElementById('consumo').value) || 1;
+  const precoComb = parseFloat(document.getElementById('precoComb').value) || 0;
+  const metaKm = parseFloat(document.getElementById('metaKm').value) || 0;
+  const custoFixo = parseFloat(document.getElementById('custoFixo').value) || 0;
+
+  if (valor <= 0 || distancia <= 0) {
+    alert('Informe o valor da corrida e a distância total.');
+    return;
+  }
+
+  // Combustível gasto
+  const litros = distancia / consumo;
+  const custoComb = litros * precoComb;
+  const custoTotal = custoComb + custoFixo;
+  const lucro = valor - custoTotal;
+  const porKm = valor / distancia;
+  const porHora = tempo > 0 ? (valor / (tempo / 60)) : 0;
+  const lucroPorKm = lucro / distancia;
+
+  // Exibe resumo
+  document.getElementById('rComb').textContent = fmt(custoComb);
+  document.getElementById('rCusto').textContent = fmt(custoTotal);
+  document.getElementById('rLucro').textContent = fmt(lucro);
+  document.getElementById('rKm').textContent = fmt(porKm);
+  document.getElementById('rHora').textContent = tempo > 0 ? fmt(porHora) : '—';
+
+  // Semáforo
+  const box = document.getElementById('resultado');
+  const badge = document.getElementById('resBadge');
+  box.className = 'resultado';
+  badge.style.display = 'inline-block';
+
+  if (lucro <= 0) {
+    box.classList.add('vermelho');
+    document.getElementById('resValor').textContent = 'PREJUÍZO';
+    document.getElementById('resInfo').textContent = 'Você perde ' + fmt(Math.abs(lucro)) + ' nessa corrida';
+    badge.textContent = '❌ NÃO ACEITE';
+    badge.style.background = '#ef4444';
+    badge.style.color = '#fff';
+  } else if (lucroPorKm < metaKm || porKm < metaKm) {
+    box.classList.add('amarelo');
+    document.getElementById('resValor').textContent = 'ATENÇÃO';
+    document.getElementById('resInfo').textContent = 'Lucro ' + fmt(lucro) + ' • ' + fmt(lucroPorKm) + '/km';
+    badge.textContent = '⚠️ PENSE DUAS VEZES';
+    badge.style.background = '#f59e0b';
+    badge.style.color = '#111827';
+  } else {
+    box.classList.add('verde');
+    document.getElementById('resValor').textContent = 'VALE A PENA!';
+    document.getElementById('resInfo').textContent = 'Lucro ' + fmt(lucro) + ' • ' + fmt(lucroPorKm) + '/km';
+    badge.textContent = '✅ ACEITE';
+    badge.style.background = '#10b981';
+    badge.style.color = '#fff';
+  }
+}
+
+function limpar() {
+  document.getElementById('valor').value = '';
+  document.getElementById('distancia').value = '';
+  document.getElementById('tempo').value = '';
+  document.getElementById('resultado').className = 'resultado neutro';
+  document.getElementById('resValor').textContent = 'R$ 0,00';
+  document.getElementById('resInfo').textContent = 'Preencha os dados abaixo';
+  document.getElementById('resBadge').style.display = 'none';
+  ['rComb','rCusto','rLucro','rKm','rHora'].forEach(id => document.getElementById(id).textContent = '—');
+}
+
+carregarConfig();
+</script>
+
+</body>
+</html>
